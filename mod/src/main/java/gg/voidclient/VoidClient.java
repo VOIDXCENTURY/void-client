@@ -24,7 +24,7 @@ public final class VoidClient implements ClientModInitializer {
     private static ModuleManager modules;
     private static ConfigStore config;
     private static BridgeServer bridge;
-    /** Opens the in-game menu. Rebindable in Options > Controls > Key Binds > VOID Client. */
+    /** Opens the in-game menu (default Right Ctrl). Rebindable in Options > Controls > Key Binds > VOID Client. */
     public static KeyMapping menuKey;
 
     public static ModuleManager modules() { return modules; }
@@ -40,7 +40,7 @@ public final class VoidClient implements ClientModInitializer {
         bridge.start();
 
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.voidclient.menu", InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.register(Compat.id("main"))));
+                GLFW.GLFW_KEY_RIGHT_CONTROL, KeyMapping.Category.register(Compat.id("main"))));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menuKey.consumeClick()) if (mc.screen == null && mc.player != null) mc.setScreen(new VoidScreen());
