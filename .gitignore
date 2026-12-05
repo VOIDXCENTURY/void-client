@@ -1,0 +1,4 @@
+node_modules/
+mod/build/
+mod/.gradle/
+app/dist/

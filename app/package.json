@@ -1,0 +1,28 @@
+{
+  "name": "void-client",
+  "productName": "VOID Client",
+  "version": "0.1.0",
+  "description": "VOID Client companion app - module configuration, HUD layout, themes and streamer mode",
+  "main": "main.js",
+  "scripts": {
+    "sync": "node scripts/sync.js",
+    "start": "node scripts/sync.js && electron .",
+    "test": "node --test test/core.test.js test/bridge.test.js",
+    "dist": "node scripts/sync.js && electron-builder --win --linux"
+  },
+  "build": {
+    "appId": "gg.void.client",
+    "files": ["main.js", "preload.js", "bridge.js", "renderer/**/*"],
+    "win": { "target": "nsis" },
+    "linux": { "target": "AppImage" }
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0",
+    "lucide-static": "^0.500.0",
+    "@fontsource/space-grotesk": "^5.0.0",
+    "@fontsource/inter": "^5.0.0",
+    "@fontsource/sora": "^5.0.0",
+    "@fontsource/jetbrains-mono": "^5.0.0"
+  }
+}

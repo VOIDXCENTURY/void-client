@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "voidclient",
+  "version": "${version}",
+  "name": "VOID Client",
+  "description": "PvP training, HUD and survival utility modules. Pairs with the VOID Client desktop app.",
+  "authors": ["VOIDX"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": { "client": ["gg.voidclient.VoidClient"] },
+  "depends": { "fabricloader": ">=0.17.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}
