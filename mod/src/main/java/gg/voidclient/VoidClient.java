@@ -4,7 +4,12 @@ import gg.voidclient.bridge.BridgeServer;
 import gg.voidclient.compat.Compat;
 import gg.voidclient.core.ConfigStore;
 import gg.voidclient.core.ModuleManager;
+import com.mojang.blaze3d.platform.InputConstants;
+import gg.voidclient.gui.VoidScreen;
 import gg.voidclient.modules.combat.CustomCrosshair;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import org.lwjgl.glfw.GLFW;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -19,6 +24,8 @@ public final class VoidClient implements ClientModInitializer {
     private static ModuleManager modules;
     private static ConfigStore config;
     private static BridgeServer bridge;
+    /** Opens the in-game menu. Rebindable in Options > Controls > Key Binds > VOID Client. */
+    public static KeyMapping menuKey;
 
     public static ModuleManager modules() { return modules; }
     public static ConfigStore config() { return config; }
@@ -32,7 +39,11 @@ public final class VoidClient implements ClientModInitializer {
         bridge = new BridgeServer(config.bridgePort());
         bridge.start();
 
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.voidclient.menu", InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.register(Compat.id("main"))));
+
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (menuKey.consumeClick()) if (mc.screen == null && mc.player != null) mc.setScreen(new VoidScreen());
             modules.tick();
             config.tick();
             bridge.tick();

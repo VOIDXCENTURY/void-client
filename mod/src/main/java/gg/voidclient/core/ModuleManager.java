@@ -52,11 +52,14 @@ public final class ModuleManager {
     private final Set<String> blockedNotified = new HashSet<>();
     private Object lastLevel;
 
+    public final List<ModuleMeta> registry = ModuleMeta.loadRegistry();
+    public final List<ModuleMeta.Category> categories = ModuleMeta.loadCategories();
+    public int accent = 0xFFA855F7;
     public boolean streamerEnabled, streamerHideCoords;
     public final Set<String> streamerHidden = new HashSet<>();
 
     public ModuleManager() {
-        for (ModuleMeta meta : ModuleMeta.loadRegistry()) {
+        for (ModuleMeta meta : registry) {
             if (!meta.implemented()) continue;
             Function<ModuleMeta, Module> f = IMPL.get(meta.id());
             if (f == null) { VoidClient.LOG.warn("VOID: no implementation for {}", meta.id()); continue; }
@@ -89,6 +92,9 @@ public final class ModuleManager {
             }
             if (o.has("enabled")) m.setEnabled(o.get("enabled").getAsBoolean());
         }
+        if (state.has("ui") && state.getAsJsonObject("ui").has("accent")) {
+            accent = gg.voidclient.render.Draw.parseColor(state.getAsJsonObject("ui").get("accent").getAsString(), accent);
+        }
         if (state.has("streamer")) {
             JsonObject s = state.getAsJsonObject("streamer");
             streamerEnabled = s.has("enabled") && s.get("enabled").getAsBoolean();
@@ -115,6 +121,9 @@ public final class ModuleManager {
         streamerHidden.forEach(hidden::add);
         streamer.add("hidden", hidden);
         JsonObject state = new JsonObject();
+        JsonObject ui = new JsonObject();
+        ui.addProperty("accent", String.format("#%06X", accent & 0xFFFFFF));
+        state.add("ui", ui);
         state.add("modules", mods);
         state.add("streamer", streamer);
         return state;
@@ -154,6 +163,13 @@ public final class ModuleManager {
             if (streamerEnabled && streamerHidden.contains(m.meta.id())) continue;
             hud.renderHud(g, w, h);
         }
+    }
+
+    /** Called after the in-game menu changes something: save and tell the desktop app. */
+    public void changed() {
+        VoidClient.config().saveSoon();
+        JsonObject state = toState();
+        VoidClient.bridge().send("state", o -> o.add("state", state));
     }
 
     private void handleKeybinds() {

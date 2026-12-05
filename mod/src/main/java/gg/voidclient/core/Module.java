@@ -46,6 +46,9 @@ public abstract class Module {
         return o;
     }
 
+    public JsonElement get(String k) { return settings.get(k); }
+    public void set(String k, JsonElement v) { if (settings.containsKey(k)) settings.put(k, v); }
+
     protected double num(String k) { JsonElement e = settings.get(k); return e == null ? 0 : e.getAsDouble(); }
     protected boolean bool(String k) { JsonElement e = settings.get(k); return e != null && e.getAsBoolean(); }
     protected String str(String k) { JsonElement e = settings.get(k); return e == null ? "" : e.getAsString(); }

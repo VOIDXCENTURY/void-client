@@ -629,6 +629,11 @@
         renderNav();
         if (route.page === 'cat' && route.cat === BY_ID[msg.id].category) go(route);
         toast(`${BY_ID[msg.id].name} ${msg.enabled ? 'enabled' : 'disabled'} in game`, 'zap');
+      } else if (msg.type === 'state' && msg.state) {
+        cfg = C.applyGameState(cfg, msg.state, R);
+        api.saveConfig(cfg);
+        renderNav();
+        if (route.page === 'cat' || route.page === 'hud' || route.page === 'keybinds') go(route);
       } else if (msg.type === 'blocked' && BY_ID[msg.id]) {
         toast(`${BY_ID[msg.id].name} is singleplayer-only and was paused on this server`, 'info');
       }

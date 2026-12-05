@@ -9,6 +9,8 @@ import java.util.List;
 public abstract class HudModule extends Module {
     public float x, y;
     private int lastW = 40, lastH = 12;
+    /** Last drawn rectangle in GUI pixels, used by the HUD editor. */
+    public int rectX, rectY, rectW, rectH;
 
     protected HudModule(ModuleMeta meta) {
         super(meta);
@@ -35,6 +37,8 @@ public abstract class HudModule extends Module {
         Size size = draw(g);
         g.pose().popMatrix();
         if (size.w() > 0) { lastW = size.w(); lastH = size.h(); }
+        rectX = Math.round(px); rectY = Math.round(py);
+        rectW = size.w() > 0 ? Math.round(size.w() * s) : 0; rectH = size.h() > 0 ? Math.round(size.h() * s) : 0;
     }
 
     private static float clamp(float v, float lo, float hi) { return Math.max(lo, Math.min(Math.max(lo, hi), v)); }

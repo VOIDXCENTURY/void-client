@@ -68,3 +68,13 @@ test('keybind helpers', () => {
   c.modules.fps_display.key = 'KeyG'; c.modules.clock.key = 'KeyG';
   assert.deepEqual(C.keybindConflicts(c), { KeyG: ['fps_display', 'clock'] });
 });
+
+test('applyGameState folds in-game menu changes back into the app config', () => {
+  const c = C.defaultConfig(R);
+  const out = C.applyGameState(c, { modules: { keystrokes: { enabled: true, key: 344, settings: { scale: 1.5 }, x: 0.3, y: 0.4 }, nope: {} } }, R);
+  assert.equal(out.modules.keystrokes.enabled, true);
+  assert.equal(out.modules.keystrokes.key, 'ShiftRight');
+  assert.equal(out.modules.keystrokes.settings.scale, 1.5);
+  assert.deepEqual(out.modules.keystrokes.pos, { x: 0.3, y: 0.4 });
+  assert.equal(out.modules.fps_display.enabled, false);
+});

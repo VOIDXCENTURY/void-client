@@ -105,7 +105,20 @@
       modules[m.id] = { enabled: c.enabled, key: c.key ? GLFW[c.key] : -1, settings: c.settings, x: c.pos ? c.pos.x : 0, y: c.pos ? c.pos.y : 0 };
     }
     const s = cfg.streamer;
-    return { modules, streamer: { enabled: s.enabled, hideCoords: s.hideCoords, hidden: s.enabled ? s.hiddenHud : [] } };
+    return { modules, ui: { accent: cfg.ui.accent }, streamer: { enabled: s.enabled, hideCoords: s.hideCoords, hidden: s.enabled ? s.hiddenHud : [] } };
+  }
+
+  // Changes made in the in-game menu come back as a mod state; fold them into the app config.
+  function applyGameState(cfg, state, registry) {
+    const byCode = Object.fromEntries(Object.entries(GLFW).map(([code, n]) => [n, code]));
+    const incoming = {};
+    for (const [id, m] of Object.entries((state && state.modules) || {})) {
+      if (!cfg.modules[id]) continue;
+      incoming[id] = { enabled: !!m.enabled, key: m.key >= 0 ? (byCode[m.key] || null) : null, settings: m.settings || {},
+        pos: typeof m.x === 'number' ? { x: m.x, y: m.y } : cfg.modules[id].pos };
+    }
+    const merged = mergeConfig({ ...cfg, modules: { ...cfg.modules, ...incoming } }, registry);
+    return { ...cfg, modules: merged.modules };
   }
 
   function search(query, modules) {
@@ -151,6 +164,6 @@
     return Object.fromEntries(Object.entries(seen).filter(([, ids]) => ids.length > 1));
   }
 
-  return { THEMES, FONTS, LAYOUTS, ANIMATIONS, GLFW, RESERVED, keyLabel, defaultConfig, mergeConfig, bridgeState,
+  return { THEMES, FONTS, LAYOUTS, ANIMATIONS, GLFW, RESERVED, keyLabel, defaultConfig, mergeConfig, bridgeState, applyGameState,
            search, acceleratorFrom, keybindConflicts, clamp };
 });
